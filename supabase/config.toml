@@ -47,3 +47,6 @@ verify_jwt = false
 
 [functions.neeran-suggest]
 verify_jwt = false
+
+[functions.neeran-inspire]
+verify_jwt = false
