@@ -1,0 +1,41 @@
+{
+  "skip": {
+    "gpt-image-2-6/flare-text-to-image": "Billed per token, so the price is unknown until the job ends. Needs after-the-fact charging.",
+    "gpt-image-2-6/flare-image-to-image": "Billed per token, so the price is unknown until the job ends. Needs after-the-fact charging.",
+    "gpt-image-2-6/sunburst-text-to-image": "Billed per token, so the price is unknown until the job ends. Needs after-the-fact charging.",
+    "gpt-image-2-6/sunburst-image-to-image": "Billed per token, so the price is unknown until the job ends. Needs after-the-fact charging.",
+    "nano-banana-3-layer-decomposition": "Returns a varying number of layers and is billed per layer. Needs a layer view and after-the-fact charging.",
+    "seedream/5-5-layer-decomposition": "Returns a varying number of layers and is billed per layer. Needs a layer view and after-the-fact charging.",
+    "seedream/5-flash-layer-decomposition": "Returns a varying number of layers and is billed per layer. Needs a layer view and after-the-fact charging.",
+    "nano-banana-3-segment": "Needs a list of objects or a marked-up image. Needs new UI.",
+    "grok-imagine-image-2-0/segment-map": "First half of a two-step mask edit. Needs new UI.",
+    "grok-imagine-image-2-0/segment-edit": "Second half of a two-step mask edit. Needs new UI.",
+    "ideogram/v4-6-dev-edit": "Price depends on the source image's size (5 or 10 credits), which Studio does not know up front.",
+    "kie/image-upscale": "Price depends on the output size, which Studio does not know up front. Nano Banana 3 Upscale covers this.",
+    "kling-4-0/long-image": "Long e-commerce pages at 42 to 155 credits each. Not a fit for the current screens.",
+    "kie/nsfw-moderation": "Moderation, not image generation.",
+    "4o-image-api": "GPT-4o Image is retired in Studio.",
+    "flux1-kontext": "Flux Kontext is retired in Studio."
+  },
+  "priceRows": {
+    "nano-banana-2": "^Google nano banana 2,",
+    "gpt-image-2-5-flare-text-to-image": "^gpt-image-2-5-flare, text-to-image",
+    "gpt-image-2-5-flare-image-to-image": "^gpt-image-2-5-flare, image-to-image",
+    "seedream/5-pro-image-to-image": "^seedream 5 Pro, (image-to-image|input image)",
+    "wan/2-7-image": "^wan 2.7 image$",
+    "z-image": "^Qwen z-image,",
+    "ideogram/character": "^ideogram character,",
+    "topaz/image-upscale": "^Topaz Image Upscaler,",
+    "recraft/crisp-upscale": "^Recraft Crisp Upscale,",
+    "recraft/remove-background": "^Recraft Remove Background,"
+  },
+  "acceptedPrices": {
+    "ideogram-4.6-dev": {
+      "feed": "5/10",
+      "why": "10 credits is for custom sizes above 2048x2048, which Studio does not offer."
+    }
+  },
+  "acceptedSettings": {
+    "wan-2.7-image-pro-edit: resolution: docs also allow 4K": "kie.ai allows 4K only without input images."
+  }
+}

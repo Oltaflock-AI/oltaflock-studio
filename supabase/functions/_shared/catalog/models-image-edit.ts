@@ -5,7 +5,11 @@
 
 import type { FieldSpec, ModelSpec } from './types.ts';
 import { negativePrompt, opts, ratio, seedField } from './helpers.ts';
-import { RATIOS_FLUX, RATIOS_NB, RATIOS_WIDE, fluxResolution, nbFormat, nbResolution, seedreamQuality } from './models-image.ts';
+import {
+  FLUX3_KLEIN_PRICE, KLING_IMAGE_TABLE, MINIMAX_IMAGE_TABLE, NB3_PRICE, RATIOS_FLUX, RATIOS_FLUX3, RATIOS_NB, RATIOS_WIDE,
+  SEEDREAM_55_TABLE, flux3KleinFields, fluxResolution, gpt26EconomyFields, klingImageFields, minimaxImageFields, museFields,
+  nb3Background, nb3Format, nb3Resolution, nbFormat, nbResolution, seedream55Fields, seedream5FlashFields, seedreamQuality,
+} from './models-image.ts';
 
 // ─── Local enums / shared fields ─────────────────────────────────────────────
 // Flux 2 image-to-image: the T2I ratios plus 3:2 / 2:3 and `auto`.
@@ -79,6 +83,24 @@ const wanImageFields = (resolutions: string[]): FieldSpec[] => [
 export const IMAGE_EDIT_SPECS: ModelSpec[] = [
   // ─── Google ────────────────────────────────────────────────────────────────
   {
+    id: 'nano-banana-3-edit',
+    family: 'nano-banana',
+    name: 'Nano Banana 3 Edit',
+    provider: 'Google',
+    mode: 'image-to-image',
+    bestFor: 'Precise edits that keep faces, products and text intact, up to 8K, with transparent cut-outs, at the same price as 2.1.',
+    tags: ['Newest', 'Identity lock', '14 references', '8K'],
+    api: 'market',
+    kieModel: 'nano-banana-3',
+    output: 'image',
+    promptMax: 20000,
+    fields: [ratio('aspect_ratio', RATIOS_NB2, 'auto'), nb3Resolution, nb3Background, nb3Format],
+    media: [{ key: 'images', api: 'image_input', kind: 'image', label: 'Images to edit', min: 1, max: 14, help: 'Up to 14 (≤50MB each): at most 10 objects and 4 characters. Refer to them as Image 1, Image 2… in the prompt.' }],
+    pricing: NB3_PRICE,
+    featured: true,
+    isNew: true,
+  },
+  {
     id: 'nano-banana-pro-i2i',
     family: 'nano-banana',
     name: 'Nano Banana Pro Edit',
@@ -101,8 +123,8 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     name: 'Nano Banana 2.1 Edit',
     provider: 'Google',
     mode: 'image-to-image',
-    bestFor: 'Faithful edits that keep faces, products and text intact, blending up to 14 references, at the lowest Nano Banana price.',
-    tags: ['Identity lock', '14 references', '4K', 'Newest'],
+    bestFor: 'Faithful edits that keep faces, products and text intact, blending up to 10 references. Use it to match earlier 2.1 work.',
+    tags: ['Identity lock', '10 references', '4K'],
     api: 'market',
     kieModel: 'nano-banana-2-1',
     output: 'image',
@@ -114,8 +136,6 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     ],
     media: [{ key: 'images', api: 'image_input', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10 (≤30MB each). Refer to them as Image 1, Image 2… in the prompt.' }],
     pricing: { by: 'resolution', table: { '1K': 4, '2K': 6, '4K': 9 } },
-    featured: true,
-    isNew: true,
   },
   {
     id: 'nano-banana-2-edit',
@@ -173,6 +193,23 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
   },
 
   // ─── OpenAI ────────────────────────────────────────────────────────────────
+  {
+    id: 'gpt-image-2.6-economy-edit',
+    family: 'gpt',
+    name: 'GPT Image 2.6 Economy Edit',
+    provider: 'OpenAI',
+    mode: 'image-to-image',
+    bestFor: 'Low-cost 1K edits that follow long instructions, blending up to 16 images.',
+    tags: ['Instruction following', '16 references', 'Budget'],
+    api: 'market',
+    kieModel: 'gpt-image-2-6/economy-image-to-image',
+    output: 'image',
+    promptMax: 20000,
+    fields: gpt26EconomyFields,
+    media: [{ key: 'images', api: 'input_urls', kind: 'image', label: 'Images to edit', min: 1, max: 16, help: 'Up to 16 (≤30MB each).' }],
+    pricing: { credits: 5 },
+    isNew: true,
+  },
   {
     id: 'gpt-image-2-edit',
     family: 'gpt',
@@ -260,6 +297,40 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
 
   // ─── ByteDance Seedream ────────────────────────────────────────────────────
   {
+    id: 'seedream-5.5-edit',
+    family: 'seedream',
+    name: 'Seedream 5.5 Edit',
+    provider: 'ByteDance',
+    mode: 'image-to-image',
+    bestFor: 'Material, lighting and scene changes up to 3K from up to 10 references.',
+    tags: ['Multi-reference', '3K', 'Transparent'],
+    api: 'market',
+    kieModel: 'seedream/5-5-image-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: seedream55Fields(['auto', ...RATIOS_WIDE], 'auto'),
+    media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10 (≤10MB each). Each image adds 1.44 credits.' }],
+    pricing: { by: 'size', table: SEEDREAM_55_TABLE, perMedia: { slot: 'images', credits: 1.44 } },
+    isNew: true,
+  },
+  {
+    id: 'seedream-5-flash-edit',
+    family: 'seedream',
+    name: 'Seedream 5 Flash Edit',
+    provider: 'ByteDance',
+    mode: 'image-to-image',
+    bestFor: 'Fast restyles and variations at one flat low price up to 2K.',
+    tags: ['Fast', 'Budget', 'Multi-reference'],
+    api: 'market',
+    kieModel: 'seedream/5-flash-image-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: seedream5FlashFields,
+    media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10 (≤30MB each).' }],
+    pricing: { credits: 3.24 },
+    isNew: true,
+  },
+  {
     id: 'seedream-5-pro-edit',
     family: 'seedream',
     name: 'Seedream 5 Pro Edit',
@@ -278,8 +349,7 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
       nsfwChecker(true),
     ],
     media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10. Each image after the first adds 0.5 credits.' }],
-    // Extra input images (0.5 each, first free) are not included in this estimate.
-    pricing: { by: 'quality', table: { basic: 7, high: 14 } },
+    pricing: { by: 'quality', table: { basic: 7, high: 14 }, perMedia: { slot: 'images', credits: 0.5, free: 1 } },
     isNew: true,
   },
   {
@@ -293,7 +363,7 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     api: 'market',
     kieModel: 'seedream/5-lite-image-to-image',
     output: 'image',
-    promptMax: 3000,
+    promptMax: 2995,
     fields: [
       ratio('aspect_ratio', RATIOS_WIDE),
       {
@@ -382,6 +452,23 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
   },
 
   // ─── Black Forest Labs ─────────────────────────────────────────────────────
+  {
+    id: 'flux-3-klein-edit',
+    family: 'flux',
+    name: 'Flux 3 Klein Edit',
+    provider: 'Black Forest Labs',
+    mode: 'image-to-image',
+    bestFor: 'Very cheap edits and variations when you need many tries.',
+    tags: ['Budget', 'Fast', '4K'],
+    api: 'market',
+    kieModel: 'flux-3/klein-edit-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: flux3KleinFields(['auto', ...RATIOS_FLUX3], 'auto'),
+    media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10 (≤30MB each).' }],
+    pricing: FLUX3_KLEIN_PRICE,
+    isNew: true,
+  },
   {
     id: 'flux-kontext-edit',
     family: 'flux-kontext',
@@ -597,8 +684,7 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     promptMax: 5000,
     fields: qwen3Fields,
     media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 3, help: 'Up to 3 (≤10MB each).' }],
-    // Input images add 0.5 credits each; not included in this estimate.
-    pricing: { by: 'resolution', table: { '1K': 6.4, '2K': 12 } },
+    pricing: { by: 'resolution', table: { '1K': 6.4, '2K': 12 }, perMedia: { slot: 'images', credits: 0.5 } },
     isNew: true,
   },
   {
@@ -615,8 +701,7 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     promptMax: 5000,
     fields: qwen3Fields,
     media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 3, help: 'Up to 3 (≤10MB each).' }],
-    // Input images add 0.5 credits each; not included in this estimate.
-    pricing: { credits: 4.8 },
+    pricing: { credits: 4.8, perMedia: { slot: 'images', credits: 0.5 } },
     isNew: true,
   },
   {
@@ -758,7 +843,7 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
     kieModel: 'wan/2-7-image',
     output: 'image',
     promptMax: 5000,
-    fields: wanImageFields(['1K', '2K', '4K']),
+    fields: wanImageFields(['1K', '2K']),
     media: [{ key: 'images', api: 'input_urls', kind: 'image', label: 'Images to edit', min: 1, max: 9, help: 'Up to 9 images.' }],
     fixed: { n: 1 },
     pricing: { credits: 4.8 },
@@ -766,6 +851,74 @@ export const IMAGE_EDIT_SPECS: ModelSpec[] = [
   },
 
   // ─── Upscale / background removal ─────────────────────────────────────────
+  {
+    id: 'kling-image-4-edit',
+    family: 'kling-image',
+    name: 'Kling Image 4.0 Edit',
+    provider: 'Kling',
+    mode: 'image-to-image',
+    bestFor: 'Cinematic composites and keyframes up to 8K for Kling video.',
+    tags: ['Cinematic', '8K', 'Multi-reference'],
+    api: 'market',
+    kieModel: 'kling-4-0/image',
+    output: 'image',
+    promptMax: 20000,
+    fields: klingImageFields,
+    media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10 JPG or PNG (≤20MB each). Each adds 0.5 credits. Refer to them as @image_1, @image_2… in the prompt.' }],
+    pricing: { by: 'resolution', table: KLING_IMAGE_TABLE, perMedia: { slot: 'images', credits: 0.5 } },
+    isNew: true,
+  },
+  {
+    id: 'minimax-h3-image-edit',
+    family: 'minimax-image',
+    name: 'MiniMax H3 Image Edit',
+    provider: 'MiniMax',
+    mode: 'image-to-image',
+    bestFor: 'Budget composites from up to 16 images, with 4K for finals.',
+    tags: ['Budget', '16 references', '4K'],
+    api: 'market',
+    kieModel: 'minimax-h3/image-edit',
+    output: 'image',
+    promptMax: 5000,
+    fields: minimaxImageFields,
+    media: [{ key: 'images', api: 'image_urls', kind: 'image', label: 'Images to edit', min: 1, max: 16, help: 'Up to 16 (≤20MB each). Each adds 0.5 credits. Refer to them as <Picture 1>, <Picture 2>… in the prompt.' }],
+    pricing: { by: 'resolution', table: MINIMAX_IMAGE_TABLE, perMedia: { slot: 'images', credits: 0.5 } },
+    isNew: true,
+  },
+  {
+    id: 'muse-image-2-edit',
+    family: 'muse',
+    name: 'Muse Image 2.0 Edit',
+    provider: 'Meta',
+    mode: 'image-to-image',
+    bestFor: 'The cheapest edit on offer: bulk variations that keep people and products recognisable.',
+    tags: ['Budget', 'Multi-image'],
+    api: 'market',
+    kieModel: 'muse/image-2-0',
+    output: 'image',
+    promptMax: 32000,
+    fields: museFields,
+    media: [{ key: 'images', api: 'images', kind: 'image', label: 'Images to edit', min: 1, max: 10, help: 'Up to 10. Refer to them as @Image1, @Image2… in the prompt.' }],
+    pricing: { credits: 1 },
+    isNew: true,
+  },
+  {
+    id: 'nano-banana-3-upscale',
+    family: 'nano-banana',
+    name: 'Nano Banana 3 Upscale',
+    provider: 'Google',
+    mode: 'image-to-image',
+    bestFor: 'Upscaling an image to 2K, 4K or 8K. 8K works best from a 2K or larger source.',
+    tags: ['Upscale', '8K'],
+    api: 'market',
+    kieModel: 'nano-banana-3-upscale',
+    output: 'image',
+    noPrompt: true,
+    fields: [{ ...nb3Resolution, options: opts('2K', '4K', '8K'), default: '2K' }, nb3Format],
+    media: [{ key: 'images', api: 'image_url', kind: 'image', label: 'Image to upscale', min: 1, max: 1, single: true, help: 'One PNG or JPEG, ≤50MB.' }],
+    pricing: { by: 'resolution', table: { '2K': 6, '4K': 9, '8K': 18 } },
+    isNew: true,
+  },
   {
     id: 'topaz-image-upscale',
     family: 'topaz',

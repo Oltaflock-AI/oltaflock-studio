@@ -20,7 +20,7 @@ export function formatUsd(amount: number): string {
 }
 
 export function formatCredits(credits: number): string {
-  return credits % 1 === 0 ? String(credits) : credits.toFixed(1);
+  return String(Math.round(credits * 100) / 100);
 }
 
 export function calculateCost(

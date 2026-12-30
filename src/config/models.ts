@@ -47,6 +47,9 @@ const FAMILY_COLORS: Record<string, { bg: string; text?: string; initials?: stri
   aleph: { bg: '#3A3A3A', initials: 'AL' },
   'flux-kontext': { bg: '#A8441F', initials: 'FK' },
   'wan-image': { bg: '#6E3BD8', initials: 'WN' },
+  'kling-image': { bg: '#5B3FA6', initials: 'K' },
+  'minimax-image': { bg: '#E0457B', initials: 'MM' },
+  muse: { bg: '#0866FF', initials: 'MU' },
   // Higgsfield-only families
   soul: { bg: '#9BC53D', text: DARK, initials: 'SL' },
   'cinema-studio': { bg: '#1E1E24', initials: 'CS' },
