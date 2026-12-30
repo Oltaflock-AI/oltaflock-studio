@@ -1,7 +1,7 @@
 # kie.ai Image & Video Model Catalog
 
 Compiled 2026-09-24 from https://docs.kie.ai/llms.txt + per-model OpenAPI .md pages (curl), sitemap.xml, and old-model legacy docs.
-Status: COMPLETE (2026-09-24). Sections: 0 structure/findings · index · A image · B video · Appendix 1 verbatim examples · Appendix 2 raw pricing · Appendix 3 playground ids.
+Status: COMPLETE (2026-09-24), image models updated 2026-12-30 (see A0). Live differences: `npm run check:models`. Sections: 0 structure/findings · index · A image · B video · Appendix 1 verbatim examples · Appendix 2 raw pricing · Appendix 3 playground ids.
 
 ## 0. Key structural findings
 
@@ -44,6 +44,25 @@ Status: COMPLETE (2026-09-24). Sections: 0 structure/findings · index · A imag
 ---
 
 # PART A — IMAGE MODELS
+
+## A0. Added 2026-12-30
+
+From docs.kie.ai and the pricing feed on 2026-12-30. All on `/api/v1/jobs/createTask`.
+
+| Display | model id | Input media | Prompt max | Key params | Price (credits) |
+|---|---|---|---|---|---|
+| Nano Banana 3 | `nano-banana-3` | `image_input` ≤14 (≤50MB), optional; also `mask_url`, `video_url` (not used in Studio) | 20000 | `aspect_ratio` as Nano Banana 2, auto(def); `resolution` 1K(def)/2K/4K/8K; `background` auto(def)/transparent/opaque; `output_format` auto(def)/png/jpeg/webp | 4 / 6 / 9 / 18 |
+| Nano Banana 3 Upscale | `nano-banana-3-upscale` | `image_url` R (PNG/JPEG ≤50MB) | none | `resolution` 2K(def)/4K/8K; `output_format` | 6 / 9 / 18 |
+| GPT Image 2.6 Economy T2I / I2I | `gpt-image-2-6/economy-text-to-image`, `.../economy-image-to-image` | I2I: `input_urls` ≤16 | 20000 | `aspect_ratio` auto(def),1:1,16:9,9:16,3:2,2:3,21:9,4:3; `background`; 1K only | 5 |
+| Seedream 5.5 T2I / I2I | `seedream/5-5-text-to-image`, `seedream/5-5-image-to-image` | I2I: `image_urls` R 1-10 (≤10MB) | 5000 | `aspect_ratio` (auto on I2I only, not at 3K); `size` 1K/1.5K/2K(def)/3K; `background`; `output_format` | 3.6 / 3.6 / 6.3 / 14.2, +1.44 per input image |
+| Seedream 5 Flash T2I / I2I | `seedream/5-flash-text-to-image`, `seedream/5-flash-image-to-image` | I2I: `image_urls` R ≤10 | 5000 | `aspect_ratio` R; `size` 1K(def)/1.5K/2K | 3.24 |
+| Flux 3 Klein T2I / edit | `flux-3/klein-text-to-image`, `flux-3/klein-edit-image` | edit: `image_urls` R 1-10 | 5000 | `aspect_ratio`; `resolution` 1K(def)/2K/4K; `enhance_prompt` def true; `seed` | 1.6 / 2.5 / 6.5 |
+| Kling Image 4.0 | `kling-4-0/image` | `image_urls` ≤10 (≤20MB), named `@image_1` in the prompt | 20000 | `resolution` 2k(def)/4k/8k; `aspect_ratio` auto(def) | 11.3 / 17 / 28.3, +0.5 per reference |
+| MiniMax H3 Image T2I / edit | `minimax-h3/text-to-image`, `minimax-h3/image-edit` | edit: `image_urls` R 1-16, named `<Picture 1>` | 5000 | `resolution` 1K/2K(def)/4K; `expand_prompt` def true; `seed` | 1.8 / 1.8 / 5.5, +0.5 per reference |
+| Muse Image 2.0 | `muse/image-2-0` | `images` ≤10, named `@Image1` | 32000 | `aspect_ratio` auto(def); `resolution` 1K(def)/2K, ignored on auto; `output_format` webp(def)/png/jpeg | 1 |
+| Ideogram 4.6 Dev T2I | `ideogram/v4-6-dev-text-to-image` | none | 5000 | `image_size` auto(def, 2048×2048) or preset; `enable_prompt_expansion`; `seed` | 5 (10 above 2048×2048) |
+
+Models left out, with reasons, are in `scripts/model-watch.json`.
 
 ## A1. ByteDance Seedream
 

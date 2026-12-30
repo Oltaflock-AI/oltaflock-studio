@@ -1,10 +1,23 @@
 import type { ModelSpec } from './types.ts';
-import { fieldValue } from './adapters.ts';
+import { fieldValue, mediaValue } from './adapters.ts';
+
+/** Drops float noise (3.6 + 1.44 * 3) without losing the feed's cent-level prices. */
+const tidy = (credits: number) => Math.round(credits * 100) / 100;
+
+/** Extra credits for input files, counted the way buildInput sends them. */
+function mediaCredits(spec: ModelSpec, controls: Record<string, unknown>): number {
+  const per = spec.pricing.perMedia;
+  const slot = per && spec.media.find((m) => m.key === per.slot);
+  if (!per || !slot) return 0;
+  const sent = Math.min(mediaValue(slot, controls).length, slot.max);
+  return Math.max(0, sent - (per.free ?? 0)) * per.credits;
+}
 
 /** Credits for one generation with the given controls. */
 export function specCredits(spec: ModelSpec, controls: Record<string, unknown>): number {
   const p = spec.pricing;
-  if ('credits' in p) return p.credits;
+  const extra = mediaCredits(spec, controls);
+  if ('credits' in p) return tidy(p.credits + extra);
 
   const read = (key: string) => {
     const field = spec.fields.find((f) => f.key === key);
@@ -13,9 +26,9 @@ export function specCredits(spec: ModelSpec, controls: Record<string, unknown>):
 
   const key = (Array.isArray(p.by) ? p.by : [p.by]).map(read).join('|');
   const unit = p.table[key] ?? p.fallback ?? Math.min(...Object.values(p.table));
-  if (!p.perSecond) return unit;
+  if (!p.perSecond) return tidy(unit + extra);
   const seconds = Number(read(p.perSecond)) || 0;
-  return Math.round(unit * seconds * 10) / 10;
+  return tidy(Math.round(unit * seconds * 10) / 10 + extra);
 }
 
 /** Cheapest configuration of a model, and whether price varies with settings. */
@@ -31,9 +44,12 @@ export function specCreditRange(spec: ModelSpec): { credits: number; tiered: boo
 /** Human-readable price for listings (assistant catalogue, tooltips). */
 export function specPriceText(spec: ModelSpec): string {
   const p = spec.pricing;
-  if ('credits' in p) return `${p.credits} credits`;
+  const extra = p.perMedia
+    ? `; +${p.perMedia.credits} per input image${p.perMedia.free ? ` after the first${p.perMedia.free > 1 ? ` ${p.perMedia.free}` : ''}` : ''}`
+    : '';
+  if ('credits' in p) return `${p.credits} credits${extra}`;
   const unit = p.perSecond ? ' credits/s' : ' credits';
-  return Object.entries(p.table).map(([k, v]) => `${v}${unit} (${k.replace(/\|/g, ', ')})`).join('; ');
+  return Object.entries(p.table).map(([k, v]) => `${v}${unit} (${k.replace(/\|/g, ', ')})`).join('; ') + extra;
 }
 
 // ─── Server-side pricing ──────────────────────────────────────────────────────
@@ -99,6 +115,7 @@ export function serverCredits(spec: ModelSpec, controls: Record<string, unknown>
     const unit = p.table[key] ?? p.fallback ?? Math.max(...Object.values(p.table));
     credits = p.perSecond ? Math.round(unit * Number(read(p.perSecond)) * 10) / 10 : unit;
   }
+  credits = tidy(credits + mediaCredits(spec, controls));
   if (!Number.isFinite(credits) || credits < 0) return { error: `Could not price ${spec.name}` };
   return { credits };
 }

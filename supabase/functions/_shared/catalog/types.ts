@@ -79,10 +79,13 @@ export interface MediaSlot {
  *   with "|" (e.g. by: ['resolution', 'duration'] → key "720p|5").
  *   `fallback` is used when the key is missing from the table.
  * - Add `perSecond: '<duration control key>'` when table values are per second.
+ * - Add `perMedia` when kie.ai also bills each input file in a media slot;
+ *   the first `free` files cost nothing.
  */
-export type Pricing =
+export type Pricing = (
   | { credits: number }
-  | { by: string | string[]; table: Record<string, number>; fallback?: number; perSecond?: string };
+  | { by: string | string[]; table: Record<string, number>; fallback?: number; perSecond?: string }
+) & { perMedia?: { slot: string; credits: number; free?: number } };
 
 export interface ModelSpec {
   id: string;

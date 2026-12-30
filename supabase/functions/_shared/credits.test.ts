@@ -73,6 +73,30 @@ Deno.test('a combination missing from the table charges the top tier, not the ch
   assertEq(serverCredits(spec, { q: 'b' }), { credits: 9 });
 });
 
+Deno.test('input images that kie.ai bills are charged, and free or dropped ones are not', () => {
+  const price = (id: string, n: number, controls: Record<string, unknown> = {}) => {
+    const spec = activeSpec(id)!;
+    const slot = spec.pricing.perMedia!.slot;
+    const full = { ...controls, [`media.${slot}`]: Array.from({ length: n }, (_, i) => `https://x.test/${i}.png`) };
+    const server = serverCredits(spec, full);
+    assertEq(server, { credits: specCredits(spec, full) }, `${id} browser and server agree`);
+    return (server as { credits: number }).credits;
+  };
+  assertEq(price('seedream-5.5-edit', 3, { size: '1K' }), 7.92, 'every image is billed');
+  assertEq(price('seedream-5-pro-edit', 1), 7, 'first image is free');
+  assertEq(price('seedream-5-pro-edit', 3), 8, 'later images are billed');
+  assertEq(price('kling-image-4', 0), 11.3, 'no references');
+  assertEq(price('kling-image-4', 99), 16.3, 'files over the slot limit are never sent, so not billed');
+});
+
+Deno.test('Nano Banana 3 matches the kie.ai price at every resolution', () => {
+  for (const id of ['nano-banana-3', 'nano-banana-3-edit']) {
+    for (const [resolution, credits] of Object.entries({ '1K': 4, '2K': 6, '4K': 9, '8K': 18 })) {
+      assertEq(serverCredits(activeSpec(id)!, { resolution }), { credits }, `${id} ${resolution}`);
+    }
+  }
+});
+
 Deno.test('usdToCredits rounds up to 0.1 credit', () => {
   assertEq(usdToCredits(0.02), 4);
   assertEq(usdToCredits(0.045), 9);
@@ -97,7 +121,7 @@ Deno.test('reserveCredits maps the RPC result and fails closed', async () => {
 });
 
 Deno.test('the default MCP image model is priced', () => {
-  const spec = activeSpec('nano-banana-2.1-edit');
+  const spec = activeSpec('nano-banana-3-edit');
   if (!spec) return; // catalog changed
   const r = serverCredits(spec, {});
   assert('credits' in r && r.credits > 0, 'nano banana edit costs credits');

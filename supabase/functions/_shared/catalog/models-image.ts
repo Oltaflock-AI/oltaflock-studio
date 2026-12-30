@@ -21,6 +21,77 @@ export const RATIOS_WAN_IMAGE = ['1:1', '16:9', '4:3', '21:9', '3:4', '9:16', '8
 export const nbResolution: FieldSpec = {
   key: 'resolution', label: 'Resolution', type: 'enum', options: opts('1K', '2K', '4K'), default: '1K',
 };
+/** Nano Banana 3 adds 8K. */
+export const nb3Resolution: FieldSpec = {
+  key: 'resolution', label: 'Resolution', type: 'enum', options: opts('1K', '2K', '4K', '8K'), default: '1K',
+  help: 'Higher tiers take longer; 8K can take a few minutes.',
+};
+export const nb3Background: FieldSpec = {
+  key: 'background', label: 'Background', type: 'enum', default: 'auto',
+  options: [{ value: 'auto', label: 'Auto' }, { value: 'transparent', label: 'Transparent' }, { value: 'opaque', label: 'Opaque' }],
+  help: 'Transparent gives a cut-out. Use PNG or JPEG references with Transparent or Opaque.',
+};
+export const nb3Format: FieldSpec = {
+  key: 'output_format', label: 'Format', type: 'enum', default: 'auto', advanced: true,
+  options: [{ value: 'auto', label: 'Auto' }, { value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }, { value: 'webp', label: 'WEBP' }],
+};
+export const NB3_PRICE = { by: 'resolution', table: { '1K': 4, '2K': 6, '4K': 9, '8K': 18 } };
+
+// ─── Late-2026 models (shared by the text-to-image and edit specs) ───────────
+export const RATIOS_GPT_IMAGE_26_ECONOMY = ['auto', '1:1', '16:9', '9:16', '3:2', '2:3', '21:9', '4:3'];
+export const RATIOS_FLUX3 = ['1:1', '4:3', '3:4', '3:2', '2:3', '16:9', '9:16', '21:9', '9:21'];
+export const RATIOS_KLING_IMAGE = ['auto', '1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '21:9'];
+export const RATIOS_MINIMAX_IMAGE = ['auto', '1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '5:4', '4:5', '21:9'];
+export const RATIOS_MUSE = ['auto', '1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '5:4', '4:5', '21:9', '1:4', '4:1'];
+
+const autoBackground: FieldSpec = {
+  key: 'background', label: 'Background', type: 'enum', default: 'auto',
+  options: [{ value: 'auto', label: 'Auto' }, { value: 'opaque', label: 'Opaque' }, { value: 'transparent', label: 'Transparent' }],
+};
+export const gpt26EconomyFields: FieldSpec[] = [ratio('aspect_ratio', RATIOS_GPT_IMAGE_26_ECONOMY, 'auto'), autoBackground];
+
+const seedreamSize = (values: string[], def: string): FieldSpec => ({
+  key: 'size', label: 'Resolution', type: 'enum', options: opts(...values), default: def,
+});
+export const seedream55Fields = (ratios: string[], def: string): FieldSpec[] => [
+  { ...ratio('aspect_ratio', ratios, def), ...(ratios.includes('auto') ? { help: '3K needs an explicit aspect ratio (not Auto).' } : {}) },
+  seedreamSize(['1K', '1.5K', '2K', '3K'], '2K'),
+  { ...autoBackground, help: 'Transparent needs the PNG format.' },
+  { key: 'output_format', label: 'Format', type: 'enum', default: 'png', advanced: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }] },
+];
+export const SEEDREAM_55_TABLE = { '1K': 3.6, '1.5K': 3.6, '2K': 6.3, '3K': 14.2 };
+export const seedream5FlashFields: FieldSpec[] = [
+  ratio('aspect_ratio', RATIOS_WIDE),
+  seedreamSize(['1K', '1.5K', '2K'], '2K'),
+  { key: 'output_format', label: 'Format', type: 'enum', default: 'png', advanced: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }] },
+];
+export const flux3KleinFields = (ratios: string[], def: string): FieldSpec[] => [
+  ratio('aspect_ratio', ratios, def),
+  { key: 'resolution', label: 'Resolution', type: 'enum', options: opts('1K', '2K', '4K'), default: '1K' },
+  { key: 'enhance_prompt', label: 'Prompt enhance', type: 'boolean', default: true, advanced: true, help: 'Expands your prompt before drawing. Better quality; turn off for exact wording.' },
+  { key: 'output_format', label: 'Format', type: 'enum', default: 'png', advanced: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }, { value: 'webp', label: 'WEBP' }] },
+  seedField(),
+];
+export const FLUX3_KLEIN_PRICE = { by: 'resolution', table: { '1K': 1.6, '2K': 2.5, '4K': 6.5 } };
+export const klingImageFields: FieldSpec[] = [
+  ratio('aspect_ratio', RATIOS_KLING_IMAGE, 'auto'),
+  { key: 'resolution', label: 'Resolution', type: 'enum', default: '2k', options: [{ value: '2k', label: '2K' }, { value: '4k', label: '4K' }, { value: '8k', label: '8K' }] },
+];
+export const KLING_IMAGE_TABLE = { '2k': 11.3, '4k': 17, '8k': 28.3 };
+export const minimaxImageFields: FieldSpec[] = [
+  ratio('aspect_ratio', RATIOS_MINIMAX_IMAGE, 'auto'),
+  { key: 'resolution', label: 'Resolution', type: 'enum', options: opts('1K', '2K', '4K'), default: '2K' },
+  { key: 'expand_prompt', label: 'Prompt expand', type: 'boolean', default: true, advanced: true, help: 'Rewrites your prompt in detail first. Recommended by MiniMax.' },
+  { key: 'output_format', label: 'Format', type: 'enum', default: 'png', advanced: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }] },
+  seedField(),
+];
+export const MINIMAX_IMAGE_TABLE = { '1K': 1.8, '2K': 1.8, '4K': 5.5 };
+export const museFields: FieldSpec[] = [
+  ratio('aspect_ratio', RATIOS_MUSE, 'auto'),
+  { key: 'resolution', label: 'Resolution', type: 'enum', options: opts('1K', '2K'), default: '1K', help: 'Only applies with an explicit aspect ratio (not Auto).' },
+  { key: 'output_format', label: 'Format', type: 'enum', default: 'png', advanced: true, options: [{ value: 'png', label: 'PNG' }, { value: 'jpeg', label: 'JPEG' }, { value: 'webp', label: 'WEBP' }] },
+];
+
 export const nbFormat: FieldSpec = {
   key: 'output_format', label: 'Format', type: 'enum', options: [{ value: 'png', label: 'PNG' }, { value: 'jpg', label: 'JPG' }], default: 'png', advanced: true,
 };
@@ -87,13 +158,31 @@ const wanImageFields = (pro: boolean): FieldSpec[] => [
 export const IMAGE_SPECS: ModelSpec[] = [
   // ─── Google — Nano Banana & Imagen 4 ──────────────────────────────────────
   {
+    id: 'nano-banana-3',
+    family: 'nano-banana',
+    name: 'Nano Banana 3',
+    provider: 'Google',
+    mode: 'text-to-image',
+    bestFor: 'The newest Nano Banana: photoreal and text-heavy images up to 8K, transparent cut-outs and up to 14 references, at the same price as 2.1.',
+    tags: ['Newest', 'Text rendering', '8K', 'Transparent'],
+    api: 'market',
+    kieModel: 'nano-banana-3',
+    output: 'image',
+    promptMax: 20000,
+    fields: [ratio('aspect_ratio', RATIOS_NB2, 'auto'), nb3Resolution, nb3Background, nb3Format],
+    media: [refImages('image_input', 14, 50)],
+    pricing: NB3_PRICE,
+    featured: true,
+    isNew: true,
+  },
+  {
     id: 'nano-banana-2.1',
     family: 'nano-banana',
     name: 'Nano Banana 2.1',
     provider: 'Google',
     mode: 'text-to-image',
-    bestFor: 'The newest Nano Banana: photoreal and text-heavy images up to 4K, with stronger character consistency, at half the price of Nano Banana 2.',
-    tags: ['Newest', 'Text rendering', '4K', 'Value'],
+    bestFor: 'The previous Nano Banana: photoreal and text-heavy images up to 4K. Use it to match earlier 2.1 work.',
+    tags: ['Text rendering', '4K', 'Value'],
     api: 'market',
     kieModel: 'nano-banana-2-1',
     output: 'image',
@@ -103,10 +192,8 @@ export const IMAGE_SPECS: ModelSpec[] = [
       nbResolution,
       { ...nbFormat, default: 'jpg' },
     ],
-    media: [refImages('image_input', 14, 30)],
+    media: [refImages('image_input', 10, 30)],
     pricing: { by: 'resolution', table: { '1K': 4, '2K': 6, '4K': 9 } },
-    featured: true,
-    isNew: true,
   },
   {
     id: 'nano-banana-2',
@@ -231,6 +318,25 @@ export const IMAGE_SPECS: ModelSpec[] = [
   },
 
   // ─── OpenAI — GPT Image ───────────────────────────────────────────────────
+  // GPT Image 2.6 Flare / Sunburst are left out: kie.ai bills them per token, so the
+  // price is unknown until the job finishes and the fixed-price ledger can't charge it.
+  {
+    id: 'gpt-image-2.6-economy',
+    family: 'gpt',
+    name: 'GPT Image 2.6 Economy',
+    provider: 'OpenAI',
+    mode: 'text-to-image',
+    bestFor: 'Low-cost 1K drafts from long, detailed briefs, with the newest GPT Image model and transparent backgrounds.',
+    tags: ['Instruction following', 'Budget', 'Transparent'],
+    api: 'market',
+    kieModel: 'gpt-image-2-6/economy-text-to-image',
+    output: 'image',
+    promptMax: 20000,
+    fields: gpt26EconomyFields,
+    media: [],
+    pricing: { credits: 5 },
+    isNew: true,
+  },
   {
     id: 'gpt-image-2',
     family: 'gpt',
@@ -338,6 +444,41 @@ export const IMAGE_SPECS: ModelSpec[] = [
 
   // ─── ByteDance — Seedream ─────────────────────────────────────────────────
   {
+    id: 'seedream-5.5',
+    family: 'seedream',
+    name: 'Seedream 5.5',
+    provider: 'ByteDance',
+    mode: 'text-to-image',
+    bestFor: 'Polished ad creatives and cinematic scenes up to 3K, with transparent backgrounds, below the price of 5.0 Pro.',
+    tags: ['Aesthetic', '3K', 'Transparent'],
+    api: 'market',
+    kieModel: 'seedream/5-5-text-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: seedream55Fields(RATIOS_WIDE, '1:1'),
+    media: [],
+    pricing: { by: 'size', table: SEEDREAM_55_TABLE },
+    featured: true,
+    isNew: true,
+  },
+  {
+    id: 'seedream-5-flash',
+    family: 'seedream',
+    name: 'Seedream 5 Flash',
+    provider: 'ByteDance',
+    mode: 'text-to-image',
+    bestFor: 'Quick Seedream looks at one flat low price up to 2K.',
+    tags: ['Fast', 'Budget', '2K'],
+    api: 'market',
+    kieModel: 'seedream/5-flash-text-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: seedream5FlashFields,
+    media: [],
+    pricing: { credits: 3.24 },
+    isNew: true,
+  },
+  {
     id: 'seedream-5-pro',
     family: 'seedream',
     name: 'Seedream 5.0 Pro',
@@ -370,7 +511,7 @@ export const IMAGE_SPECS: ModelSpec[] = [
     api: 'market',
     kieModel: 'seedream/5-lite-text-to-image',
     output: 'image',
-    promptMax: 3000,
+    promptMax: 2995,
     fields: [
       ratio('aspect_ratio', RATIOS_WIDE),
       {
@@ -453,7 +594,24 @@ export const IMAGE_SPECS: ModelSpec[] = [
     pricing: { credits: 7 },
   },
 
-  // ─── Black Forest Labs — Flux 2 & Kontext ─────────────────────────────────
+  // ─── Black Forest Labs — Flux 3, Flux 2 & Kontext ─────────────────────────
+  {
+    id: 'flux-3-klein',
+    family: 'flux',
+    name: 'Flux 3 Klein',
+    provider: 'Black Forest Labs',
+    mode: 'text-to-image',
+    bestFor: 'Very cheap Flux drafts and variations, with 4K available for the final pick.',
+    tags: ['Budget', 'Fast', '4K'],
+    api: 'market',
+    kieModel: 'flux-3/klein-text-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: flux3KleinFields(RATIOS_FLUX3, '1:1'),
+    media: [],
+    pricing: FLUX3_KLEIN_PRICE,
+    isNew: true,
+  },
   {
     id: 'flux-flex-pro',
     family: 'flux',
@@ -550,7 +708,82 @@ export const IMAGE_SPECS: ModelSpec[] = [
     pricing: { by: 'enable_pro', table: { false: 4, true: 5 } },
   },
 
+  // ─── Kuaishou, MiniMax & Meta ─────────────────────────────────────────────
+  {
+    id: 'kling-image-4',
+    family: 'kling-image',
+    name: 'Kling Image 4.0',
+    provider: 'Kling',
+    mode: 'text-to-image',
+    bestFor: 'Cinematic stills up to 8K that carry straight into Kling video.',
+    tags: ['Cinematic', '8K', 'Optional refs'],
+    api: 'market',
+    kieModel: 'kling-4-0/image',
+    output: 'image',
+    promptMax: 20000,
+    fields: klingImageFields,
+    media: [refImages('image_urls', 10, 20)],
+    pricing: { by: 'resolution', table: KLING_IMAGE_TABLE, perMedia: { slot: 'ref_images', credits: 0.5 } },
+    isNew: true,
+  },
+  {
+    id: 'minimax-h3-image',
+    family: 'minimax-image',
+    name: 'MiniMax H3 Image',
+    provider: 'MiniMax',
+    mode: 'text-to-image',
+    bestFor: 'Detailed 2K images for under 2 credits, with 4K for finals.',
+    tags: ['Budget', '4K'],
+    api: 'market',
+    kieModel: 'minimax-h3/text-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: minimaxImageFields,
+    media: [],
+    pricing: { by: 'resolution', table: MINIMAX_IMAGE_TABLE },
+    isNew: true,
+  },
+  {
+    id: 'muse-image-2',
+    family: 'muse',
+    name: 'Muse Image 2.0',
+    provider: 'Meta',
+    mode: 'text-to-image',
+    bestFor: 'The cheapest image on offer: clean lettering and recognisable people and products for bulk drafts.',
+    tags: ['Budget', 'Text rendering', 'Optional refs'],
+    api: 'market',
+    kieModel: 'muse/image-2-0',
+    output: 'image',
+    promptMax: 32000,
+    fields: museFields,
+    media: [refImages('images', 10, 30)],
+    pricing: { credits: 1 },
+    isNew: true,
+  },
+
   // ─── Ideogram ─────────────────────────────────────────────────────────────
+  // Ideogram 4.6 Dev Edit is left out: its price depends on the source image's size.
+  {
+    id: 'ideogram-4.6-dev',
+    family: 'ideogram',
+    name: 'Ideogram 4.6 Dev',
+    provider: 'Ideogram',
+    mode: 'text-to-image',
+    bestFor: 'Logos, posters and packaging with exact spelling, from the newest Ideogram.',
+    tags: ['Typography', 'Design', '2K'],
+    api: 'market',
+    kieModel: 'ideogram/v4-6-dev-text-to-image',
+    output: 'image',
+    promptMax: 5000,
+    fields: [
+      { key: 'image_size', label: 'Output size', type: 'enum', default: 'auto', options: [{ value: 'auto', label: 'Auto (2K square)' }, ...IMAGE_SIZE_OPTIONS] },
+      { key: 'enable_prompt_expansion', label: 'Magic prompt', type: 'boolean', default: true, advanced: true, help: 'Expands your prompt first. Turn off for detailed prompts; it is much faster.' },
+      seedField(),
+    ],
+    media: [],
+    pricing: { credits: 5 },
+    isNew: true,
+  },
   {
     id: 'ideogram-v3',
     family: 'ideogram',
